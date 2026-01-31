@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password      String
+  role          String   // 'customer' or 'agent'
+  phoneNumber   String?
+  profileImage  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  agentCars     Car[]    @relation("AgentCars")
+  agentConversations Conversation[] @relation("AgentConversations")
+  customerConversations Conversation[] @relation("CustomerConversations")
+  messages      Message[]
+
+  @@map("users")
+}
+
+model Car {
+  id             String   @id @default(uuid())
+  make           String
+  model          String
+  year           Int
+  price          Float
+  color          String
+  mileage        Int
+  fuelType       String   // 'Petrol', 'Diesel', 'Hybrid', 'Electric'
+  transmission   String   // 'Automatic', 'Manual'
+  description    String?
+  images         String[] // JSON array of image URLs
+  agentId        String
+  available      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  agent          User     @relation(fields: [agentId], references: [id], name: "AgentCars", onDelete: Cascade)
+  conversations  Conversation[]
+
+  @@map("cars")
+}
+
+model Conversation {
+  id              String   @id @default(uuid())
+  customerId      String
+  agentId         String
+  carId           String?
+  lastMessage     String?
+  lastMessageTime DateTime?
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  customer        User     @relation(fields: [customerId], references: [id], name: "CustomerConversations", onDelete: Cascade)
+  agent           User     @relation(fields: [agentId], references: [id], name: "AgentConversations", onDelete: Cascade)
+  car             Car?     @relation(fields: [carId], references: [id], onDelete: SetNull)
+  messages        Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  conversationId String
+  senderId       String
+  senderRole     String   // 'customer' or 'agent'
+  message        String
+  timestamp      DateTime @default(now())
+  read           Boolean  @default(false)
+
+  // Relations
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CarHub - Premium Car Dealership</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- ContextAI Chat Widget -->
+<script>
+  (function() {
+    var script = document.createElement('script');
+    // Connecting to YOUR backend IP
+    script.src = "http://192.168.220.161:5000/chat-widget.js"; 
+    script.onload = function() {
+        window.CONTEXTAI_CONFIG = {
+            socketUrl: 'http://192.168.220.161:5000/customer',
+            companyId: 1
+        };
+    };
+    document.head.appendChild(script);
+  })();
+</script>
+  </body>
+</html>
